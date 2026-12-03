@@ -9,11 +9,17 @@ use crate::error::{Error, Result};
 // end imports
 
 const DEFAULT_RELAY: &str = "wss://relay.wildcat2.clowder-dev.minibill.tech";
+/// Connections opened at once by default, so creating many users is not a login spike.
+const DEFAULT_CONNECT_AT_ONCE: usize = 50;
+/// Enough to open a thousand users in one spike.
+const MAX_CONNECT_AT_ONCE: usize = 1_000;
 
 pub struct Config {
     pub relay_url: url::Url,
     /// `relay_url` in nostr's stricter form (ws:// or wss:// only), checked before connecting.
     pub relay_list_url: RelayUrl,
+    /// Connections opened at once when creating clients (`CONNECT_AT_ONCE`).
+    pub connect_at_once: usize,
     /// Unique per run, so queries match only what this run wrote.
     pub run_id: String,
     pub started_unix: u64,
@@ -30,6 +36,12 @@ pub fn from_env(test_name: &str) -> Result<Config> {
     Ok(Config {
         relay_url,
         relay_list_url,
+        connect_at_once: read_count(
+            "CONNECT_AT_ONCE",
+            DEFAULT_CONNECT_AT_ONCE,
+            1,
+            MAX_CONNECT_AT_ONCE,
+        )?,
         run_id: format!("bcr-relay-harness-{test_name}-{secs}"),
         started_unix: secs,
     })

@@ -22,9 +22,6 @@ pub struct TestClient {
     pub nostr: NostrClient,
 }
 
-/// Connections opened at once, so creating many users is not a login spike.
-pub const CONNECT_AT_ONCE: usize = 50;
-
 /// Creates `n_clients` identities, each with its own connection, `at_once` at a time, in order.
 pub async fn create_clients(
     relay_url: &url::Url,
