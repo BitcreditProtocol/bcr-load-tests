@@ -13,8 +13,8 @@ use crate::metrics::Summary;
 
 // end imports
 
-/// The E-Bill release the harness is built against. Keep in step with Cargo.toml.
-const EBILL_TAG: &str = "v0.6.1";
+/// The E-Bill release the harness is built against: bcr-ebill-core's tag in Cargo.toml, set by build.rs.
+const EBILL_TAG: &str = env!("EBILL_TAG");
 
 #[derive(Serialize)]
 struct Record<'a> {

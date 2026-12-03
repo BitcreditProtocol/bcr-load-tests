@@ -7,8 +7,8 @@ as the app, without a browser.
 ## Before You Start
 
 - **Rust:** rustup installs the pinned toolchain (1.94, in `rust-toolchain.toml`) on first use.
-- **E-Bill:** pinned to the `v0.6.1` release in `Cargo.toml`. `EBILL_TAG` in `src/record.rs` must name the same
-  release, since every record carries it. Records made before 2026-11-30 used `v0.6.0`.
+- **E-Bill:** pinned to the `v0.6.1` release in `Cargo.toml`. Every record carries it, read from there by
+  `build.rs`. Records made before 2026-11-30 used `v0.6.0`.
 - **A live relay:** the tests default to `wss://relay.wildcat2.clowder-dev.minibill.tech`, the dev relay approved
   for load tests. `RELAY_URL` points them at another.
 
