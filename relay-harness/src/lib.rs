@@ -7,10 +7,13 @@
 // external crates
 // local imports
 // local modules
+pub mod check;
 pub mod client;
 pub mod config;
 pub mod error;
+pub mod listen;
 pub mod metrics;
+pub mod publish;
 pub mod record;
 pub mod report;
 

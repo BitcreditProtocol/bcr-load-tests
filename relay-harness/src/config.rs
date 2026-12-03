@@ -13,6 +13,9 @@ const DEFAULT_RELAY: &str = "wss://relay.wildcat2.clowder-dev.minibill.tech";
 const DEFAULT_CONNECT_AT_ONCE: usize = 50;
 /// Enough to open a thousand users in one spike.
 const MAX_CONNECT_AT_ONCE: usize = 1_000;
+const MAX_CLIENTS: usize = 1_000;
+/// DMs plus events stay under the relay's 60 writes a minute, with room for E-Bill's own 4.
+const MAX_PER_CLIENT: usize = 25;
 
 pub struct Config {
     pub relay_url: url::Url,
@@ -20,6 +23,9 @@ pub struct Config {
     pub relay_list_url: RelayUrl,
     /// Connections opened at once when creating clients (`CONNECT_AT_ONCE`).
     pub connect_at_once: usize,
+    pub n_clients: usize,
+    pub dms_per_client: usize,
+    pub events_per_client: usize,
     /// Unique per run, so queries match only what this run wrote.
     pub run_id: String,
     pub started_unix: u64,
@@ -42,6 +48,9 @@ pub fn from_env(test_name: &str) -> Result<Config> {
             1,
             MAX_CONNECT_AT_ONCE,
         )?,
+        n_clients: read_count("CLIENTS", 3, 2, MAX_CLIENTS)?,
+        dms_per_client: read_count("DMS_PER_CLIENT", 1, 1, MAX_PER_CLIENT)?,
+        events_per_client: read_count("EVENTS_PER_CLIENT", 1, 1, MAX_PER_CLIENT)?,
         run_id: format!("bcr-relay-harness-{test_name}-{secs}"),
         started_unix: secs,
     })
