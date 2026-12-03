@@ -1,0 +1,5 @@
+# Rust build output
+/target/
+
+# Result records from every run; keep the ones a finding cites with the evidence
+/results/
