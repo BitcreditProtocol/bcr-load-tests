@@ -29,6 +29,25 @@ pub enum Error {
     Connect(#[source] TransportError),
     #[error("a connecting task stopped")]
     ConnectTask(#[source] tokio::task::JoinError),
+    #[error("loading a client's signing keys")]
+    Signer(#[source] TransportError),
+    #[error("building chain invite")]
+    Invite(#[source] bcr_ebill_core::protocol::ProtocolError),
+    #[error("signing public event")]
+    SignEvent(#[source] nostr::error::Error),
+    #[error("preparing DM")]
+    PrepareDm(#[source] TransportError),
+    #[error("opening live subscriptions")]
+    Listen(#[source] TransportError),
+    #[error(
+        "relay confirmed {confirmed} of {expected} subscriptions for {client} in time; refused: {refused:?}"
+    )]
+    ListenNotReady {
+        client: String,
+        confirmed: usize,
+        expected: usize,
+        refused: Vec<String>,
+    },
     #[error("writing the result record")]
     Record(#[source] std::io::Error),
 }

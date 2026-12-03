@@ -13,11 +13,13 @@ bcr-ebill-core = { git = "https://github.com/BitcreditProtocol/E-Bill", tag = "v
 bcr-ebill-api = { git = "https://github.com/BitcreditProtocol/E-Bill", tag = "v0.6.1", features = ["sqlite"] }
 bcr-common = { git = "https://github.com/BitcreditProtocol/bcr-common", tag = "v0.13.0" }
 nostr = "0.45"
+nostr-sdk = "0.45"
 bitcoin = { version = "0.32.7", default-features = false }
 tokio = { version = "1.46", features = ["rt-multi-thread", "macros", "time"] }
 url = "2.5"
 # Same as E-Bill's app crate: needed to pick one TLS crypto backend (see client.rs).
 rustls = "0.23"
+rand = "0.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

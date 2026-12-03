@@ -1,0 +1,98 @@
+name: relay-harness
+
+on:
+  pull_request:
+    paths:
+      - "relay-harness/**"
+      - ".github/workflows/relay-harness.yml"
+  workflow_dispatch:
+    inputs:
+      relay_ref:
+        description: Wildcat-Auxiliary branch, tag or commit to build the relay from
+        type: string
+        default: master
+  workflow_call:
+    inputs:
+      relay_ref:
+        description: Wildcat-Auxiliary commit to build the relay from
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      # The relay connects with its default user and database.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      RELAY_ADDR: 127.0.0.1:7777
+    steps:
+      # In a call from Wildcat-Auxiliary, github.* describes the caller.
+      - name: Check out the harness
+        uses: actions/checkout@v7
+        with:
+          repository: BitcreditProtocol/bcr-load-tests
+          ref: ${{ github.repository == 'BitcreditProtocol/bcr-load-tests' && github.sha || 'master' }}
+          path: bcr-load-tests
+      - name: Check out the relay
+        uses: actions/checkout@v7
+        with:
+          repository: BitcreditProtocol/Wildcat-Auxiliary
+          ref: ${{ inputs.relay_ref || 'master' }}
+          path: wildcat-auxiliary
+      - name: Format
+        if: github.repository == 'BitcreditProtocol/bcr-load-tests'
+        working-directory: bcr-load-tests/relay-harness
+        run: cargo fmt -- --check
+      - name: Lint
+        if: github.repository == 'BitcreditProtocol/bcr-load-tests'
+        working-directory: bcr-load-tests/relay-harness
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Build the relay
+        working-directory: wildcat-auxiliary
+        run: cargo build -p bcr-wdc-relay --locked
+      - name: Start the relay
+        working-directory: wildcat-auxiliary
+        env:
+          LISTEN_ADDRESS: ${{ env.RELAY_ADDR }}
+          RELAY_URL: ws://${{ env.RELAY_ADDR }}
+          HOST_URL: http://${{ env.RELAY_ADDR }}
+        run: |
+          target/debug/bcr-wdc-relay > relay.log 2>&1 &
+          for _ in $(seq 30); do
+            curl -sf "http://$RELAY_ADDR/health" > /dev/null && exit 0
+            sleep 1
+          done
+          cat relay.log
+          exit 1
+      - name: Smoke test
+        working-directory: bcr-load-tests/relay-harness
+        env:
+          RELAY_URL: ws://${{ env.RELAY_ADDR }}
+        run: cargo test --test smoke -- --ignored --nocapture
+      - name: Relay log
+        if: failure()
+        run: cat wildcat-auxiliary/relay.log || true
+      - name: Keep the result record
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relay-smoke-${{ github.run_id }}
+          path: bcr-load-tests/relay-harness/results/
+          if-no-files-found: warn
