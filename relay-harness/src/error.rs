@@ -15,8 +15,16 @@ pub enum Error {
     RelayUrl(#[source] url::ParseError),
     #[error("RELAY_URL is not a valid nostr relay URL (ws:// or wss://)")]
     NostrRelayUrl(#[source] nostr::error::Error),
+    #[error("CHAIN_TYPE must be bill, company or identity")]
+    ChainType,
     #[error("{name} must be a whole number between {min} and {max}")]
     Setting {
+        name: &'static str,
+        min: usize,
+        max: usize,
+    },
+    #[error("{name} must be a comma-separated list of whole numbers, each between {min} and {max}")]
+    SettingList {
         name: &'static str,
         min: usize,
         max: usize,
