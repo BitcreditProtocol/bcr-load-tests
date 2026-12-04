@@ -67,3 +67,27 @@ pub fn read_count(name: &'static str, default: usize, min: usize, max: usize) ->
     }
     Ok(value)
 }
+
+/// Reads a comma-separated list of whole numbers, or `default` when unset.
+pub fn read_list(
+    name: &'static str,
+    default: &[usize],
+    min: usize,
+    max: usize,
+) -> Result<Vec<usize>> {
+    let Ok(text) = std::env::var(name) else {
+        return Ok(default.to_vec());
+    };
+    let invalid = Error::SettingList { name, min, max };
+    let mut values = Vec::new();
+    for part in text.split(',') {
+        let Ok(value) = part.trim().parse::<usize>() else {
+            return Err(invalid);
+        };
+        if !(min..=max).contains(&value) {
+            return Err(invalid);
+        }
+        values.push(value);
+    }
+    Ok(values)
+}
