@@ -211,7 +211,7 @@ async fn reclaim(State(s): State<Arc<Service>>, Path(id): Path<String>) -> Resul
                 .await
             {
                 Ok(amount) => reclaimed += u64::from(amount),
-                Err(e) => eprintln!("reclaim of {} in {id} skipped: {e}", tx.id),
+                Err(e) => eprintln!("reclaim of {} skipped: {e}", tx.id),
             }
         }
         if page.next_cursor.is_none() {
