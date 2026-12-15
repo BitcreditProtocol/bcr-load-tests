@@ -45,13 +45,13 @@ jobs:
     steps:
       # In a call from Wildcat-Auxiliary, github.* describes the caller.
       - name: Check out the harness
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: BitcreditProtocol/bcr-load-tests
           ref: ${{ github.repository == 'BitcreditProtocol/bcr-load-tests' && github.sha || 'master' }}
           path: bcr-load-tests
       - name: Check out the relay
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: BitcreditProtocol/Wildcat-Auxiliary
           ref: ${{ inputs.relay_ref || 'master' }}
@@ -91,7 +91,7 @@ jobs:
         run: cat wildcat-auxiliary/relay.log || true
       - name: Keep the result record
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: relay-smoke-${{ github.run_id }}
           path: bcr-load-tests/relay-harness/results/
