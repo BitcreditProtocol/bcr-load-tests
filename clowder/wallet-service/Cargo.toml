@@ -1,0 +1,24 @@
+[package]
+name = "wallet-service"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+# Pinned to a Wallet-Core release, so the wallets behave exactly like that wallet version.
+[dependencies]
+bcr-wallet-api = { git = "https://github.com/BitcreditProtocol/Wallet-Core", tag = "v0.9.17" }
+# Its transaction types, for reclaiming sent tokens nobody received.
+bcr-wallet-core = { git = "https://github.com/BitcreditProtocol/Wallet-Core", tag = "v0.9.17" }
+# Same versions as Wallet-Core uses, for the types its API takes.
+bip39 = "3"
+bitcoin = "0.32"
+nostr = "0.45"
+time = "0.3"
+url = { version = "2.5", features = ["serde"] }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing-subscriber = "0.3"

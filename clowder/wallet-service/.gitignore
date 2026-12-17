@@ -1,0 +1,5 @@
+# Rust build output, including side builds such as target-reclaim/
+/target*/
+
+# Wallet databases, a fresh one on every start
+/data/
