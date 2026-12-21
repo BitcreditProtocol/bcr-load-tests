@@ -22,3 +22,33 @@ updates:
       semver-patch-days: 3
     assignees:
       - "zupzup"
+
+  - package-ecosystem: cargo
+    directory: "/relay-harness"
+    groups:
+      rust:
+        patterns: ['*']
+    schedule:
+      interval: weekly
+      time: '08:30'
+      timezone: Europe/Vienna
+    open-pull-requests-limit: 5
+    labels: [dependencies, rust]
+    cooldown:
+      default-days: 7
+    assignees: [zupzup]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    groups:
+      all-github-actions:
+        patterns: ['*']
+    schedule:
+      interval: monthly
+      time: '08:30'
+      timezone: Europe/Vienna
+    open-pull-requests-limit: 5
+    labels: [dependencies, github-actions]
+    cooldown:
+      default-days: 3
+    assignees: [zupzup]
